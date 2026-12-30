@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#c90016">
+<title>S.4 CBC Revision Hub</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--red:#c90016;--red2:#f0182b;--ink:#171717;--muted:#686868;--paper:#fff;--soft:#fff1f2}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f5f5;color:var(--ink)}
+header{background:linear-gradient(120deg,#a90012,#ed172b);color:white;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #0002}
+header img{width:52px;height:52px;object-fit:cover;border-radius:50%;border:2px solid white}
+header .brand{font-weight:800;font-size:18px}header small{display:block;font-size:11px;opacity:.9;margin-top:3px}
+main{max-width:980px;margin:auto;padding:16px}.hero{background:white;border-radius:18px;overflow:hidden;box-shadow:0 3px 16px #0001;margin-bottom:16px}
+.hero img{width:100%;height:190px;object-fit:cover;object-position:center 40%;display:block}.heroText{padding:16px}.hero h1{margin:0 0 7px;font-size:24px}.hero p{margin:0;color:var(--muted);line-height:1.45}
+.panel{background:white;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 12px #0000000d}
+h2{font-size:19px;margin:0 0 12px}.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.subject{border:1px solid #f1c4c8;background:#fffafa;border-radius:12px;padding:13px;text-align:left;color:var(--ink);font-weight:700;cursor:pointer}
+.subject span{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:5px}
+button,.btn{border:0;background:var(--red);color:white;border-radius:9px;padding:11px 14px;font-weight:700;cursor:pointer}
+button.secondary{background:#eee;color:#222}button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:9px;font:inherit;margin:6px 0 12px}
+label{font-weight:700;font-size:13px} .row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+.paper{border:1px solid #eee;padding:12px;border-radius:10px;margin:8px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.paper small{display:block;color:var(--muted);margin-top:4px}.paper a{color:var(--red);font-weight:700}
+.hidden{display:none!important}.notice{background:var(--soft);border-left:4px solid var(--red);padding:10px;border-radius:8px;font-size:13px;line-height:1.45}
+footer{text-align:center;color:#777;font-size:12px;padding:25px}
+#login{max-width:440px;margin:25px auto}.tiny{font-size:12px;color:var(--muted)}
+@media(min-width:700px){.hero{display:grid;grid-template-columns:38% 1fr;align-items:stretch}.hero img{height:100%;min-height:210px}.heroText{padding:25px;align-self:center}}
+</style>
+</head>
+<body>
+<header>
+<img src="assets/app-portrait.jpg" alt="App portrait logo">
+<div><div class="brand">S.4 CBC REVISION HUB</div><small>FIRST TERM • 2027 • OFFLINE STUDY LIBRARY</small></div>
+<img src="assets/education-emblem.jpg" alt="Education emblem" style="margin-left:auto;width:44px;height:44px">
+</header>
+<main>
+<section id="login" class="panel">
+<h2>Welcome to your revision hub</h2>
+<p class="tiny">Set a password the first time you open the app. Use the same password on this device later.</p>
+<label for="password">App password</label>
+<input id="password" type="password" placeholder="Create or enter your password" autocomplete="current-password">
+<button id="loginBtn">Continue</button>
+<p id="loginMsg" class="tiny"></p>
+</section>
+
+<div id="app" class="hidden">
+<section class="hero">
+<img src="assets/computer-study.jpg" alt="Student working at a computer">
+<div class="heroText">
+<h1>Study. Practise. Improve.</h1>
+<p>Keep your weekly papers, revision notes and learning resources together. Your uploaded files are stored on this device and can be opened offline after they are saved.</p>
+</div>
+</section>
+
+<section class="panel">
+<h2>Choose a subject</h2>
+<div class="subjects" id="subjects"></div>
+</section>
+
+<section class="panel" id="papersPanel">
+<h2 id="paperHeading">Weekly papers and resources</h2>
+<p class="tiny">Choose a subject to see its saved papers. Upload PDF or image papers below.</p>
+<div id="paperList"><p class="tiny">Select a subject above.</p></div>
+</section>
+
+<section class="panel">
+<h2>Upload a weekly paper or resource</h2>
+<div class="notice">Uploads are saved in this browser on this device. For privacy, do not upload confidential student records.</div>
+<label for="uploadSubject">Subject</label><select id="uploadSubject"></select>
+<div class="row">
+<div><label for="week">Week / paper title</label><input id="week" placeholder="e.g. Week 1 CBC Paper"></div>
+<div><label for="paperFile">Choose PDF or image</label><input id="paperFile" type="file" accept="application/pdf,image/*"></div>
+</div>
+<button id="savePaper">Save paper offline</button>
+<p id="uploadMsg" class="tiny"></p>
+</section>
+
+<section class="panel">
+<h2>App information</h2>
+<p class="tiny">Subjects included: English, Mathematics, Biology, Chemistry, Physics, Geography, History &amp; Political Education, and ICT.</p>
+<button class="secondary" id="lockBtn">Lock app</button>
+</section>
+</div>
+</main>
+<footer>S.4 CBC Revision Hub • Offline-ready study app</footer>
+<script>
+const subjects = ["English","Mathematics","Biology","Chemistry","Physics","Geography","History & Political Education","ICT"];
+const $ = id => document.getElementById(id);
+let selected = "";
+let db;
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open("S4CBCRevisionHub",1);
+  req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains("papers"))d.createObjectStore("papers",{keyPath:"id",autoIncrement:true});};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+function store(mode="readonly"){return db.transaction("papers",mode).objectStore("papers")}
+function getAll(){return new Promise((resolve,reject)=>{const r=store().getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function addPaper(item){return new Promise((resolve,reject)=>{const r=store("readwrite").add(item);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+function deletePaper(id){return new Promise((resolve,reject)=>{const r=store("readwrite").delete(id);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error)})}
+function renderSubjects(){
+ $("subjects").innerHTML="";
+ subjects.forEach(s=>{const b=document.createElement("button");b.className="subject";b.innerHTML=s+'<span>Open weekly papers</span>';b.onclick=()=>showSubject(s);$("subjects").appendChild(b)});
+ $("uploadSubject").innerHTML=subjects.map(s=>`<option>${s}</option>`).join("");
+}
+async function showSubject(s){
+ selected=s;$("paperHeading").textContent=s+" — weekly papers and resources";
+ const all=(await getAll()).filter(p=>p.subject===s);const list=$("paperList");list.innerHTML="";
+ if(!all.length){list.innerHTML='<p class="tiny">No papers uploaded for this subject yet. Use the upload section to add one.</p>';return}
+ all.sort((a,b)=>b.created-a.created).forEach(p=>{
+  const div=document.createElement("div");div.className="paper";
+  const left=document.createElement("div");left.innerHTML="";
+  const strong=document.createElement("strong");strong.textContent=p.title;
+  const small=document.createElement("small");small.textContent=p.subject+" • "+new Date(p.created).toLocaleDateString();
+  left.append(strong,small);
+  const right=document.createElement("div");right.className="row";
+  const open=document.createElement("button");open.textContent="Open";open.onclick=()=>{const url=URL.createObjectURL(p.file);window.open(url,"_blank");setTimeout(()=>URL.revokeObjectURL(url),60000)};
+  const del=document.createElement("button");del.textContent="Delete";del.className="secondary";del.onclick=async()=>{if(confirm("Delete this saved paper?")){await deletePaper(p.id);showSubject(s)}};
+  right.append(open,del);div.append(left,right);list.append(div);
+ });
+}
+async function initApp(){
+ try{db=await openDB();}catch(e){$("loginMsg").textContent="This browser could not open local storage. Try a current version of Chrome." ;return}
+ $("login").classList.add("hidden");$("app").classList.remove("hidden");renderSubjects();
+}
+$("loginBtn").onclick=()=>{
+ const pw=$("password").value;if(!pw){$("loginMsg").textContent="Enter a password first.";return}
+ const saved=localStorage.getItem("s4cbc_password");
+ if(!saved){localStorage.setItem("s4cbc_password",pw);initApp()}
+ else if(saved===pw){initApp()}else{$("loginMsg").textContent="That password is not correct."}
+};
+$("savePaper").onclick=async()=>{
+ const file=$("paperFile").files[0],title=$("week").value.trim(),subject=$("uploadSubject").value;
+ if(!file||!title){$("uploadMsg").textContent="Add a title and choose a PDF or image.";return}
+ if(!(file.type==="application/pdf"||file.type.startsWith("image/"))){$("uploadMsg").textContent="Only PDF and image files are supported.";return}
+ try{await addPaper({subject,title,file,created:Date.now()});$("uploadMsg").textContent="Saved on this device for offline access."; $("week").value="";$("paperFile").value="";showSubject(subject)}
+ catch(e){$("uploadMsg").textContent="Could not save. The device may be low on storage."}
+};
+$("lockBtn").onclick=()=>{ $("app").classList.add("hidden");$("login").classList.remove("hidden");$("password").value="";$("loginMsg").textContent="App locked.";};
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
